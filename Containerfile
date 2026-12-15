@@ -1,5 +1,10 @@
-ARG NODE_VERSION=24.20.0
+ARG NODE_VERSION=26.14.0
 FROM docker.io/gautada/node:${NODE_VERSION} AS container
+
+# gautada/node inherits a non-root user (ryan); switch to root for package
+# install and build steps.  See gautada/node#28 for the upstream fix.
+# hadolint ignore=DL3002
+USER root
 
 ARG IMAGE_NAME=homepage
 
@@ -43,16 +48,11 @@ RUN /usr/sbin/usermod -l $USER ryan \
 # Clone homepage at the pinned release tag, build the Next.js app,
 # then wire up all configmap symlinks so runtime config can be
 # injected via volume mounts at /mnt/volumes/configmaps/.
+ARG HOMEPAGE_VERSION
 WORKDIR /app
-RUN IMAGE_VERSION=$(curl -sL "https://api.github.com/repos/gethomepage/homepage/releases/latest" \
-    | jq -r '.tag_name' \
-    | sed 's/^v//' \
-    | tr -d '[:space:]') \
- && { [ -n "$IMAGE_VERSION" ] && [ "$IMAGE_VERSION" != "null" ] \
-      || { echo "ERROR: failed to resolve latest homepage version from GitHub API" >&2; exit 1; }; } \
- && echo "Building with homepage ${IMAGE_VERSION}" \
+RUN echo "Building with homepage ${HOMEPAGE_VERSION}" \
  && git config --global advice.detachedHead false \
- && git clone --branch "v${IMAGE_VERSION}" \
+ && git clone --branch "v${HOMEPAGE_VERSION}" \
               https://github.com/gethomepage/homepage.git . \
  && pnpm install \
  && pnpm build \
