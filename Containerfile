@@ -74,8 +74,7 @@ RUN IMAGE_VERSION=$(curl -sL "https://api.github.com/repos/gethomepage/homepage/
  && ln -fsv /mnt/volumes/configmaps/widgets.yaml       /etc/container/configmaps/widgets.yaml \
  && ln -fsv /mnt/volumes/configmaps/custom.css         /etc/container/configmaps/custom.css \
  && ln -fsv /mnt/volumes/configmaps/custom.js          /etc/container/configmaps/custom.js \
- && ln -fsv /mnt/volumes/container/images              /app/public/images \
- && mkdir -p /mnt/volumes/configmaps
+ && mkdir -p /mnt/volumes/container/images /mnt/volumes/configmaps
 RUN chown -R $USER:$USER /app /home/$USER
 
 # ╭――――――――――――――――――――╮
