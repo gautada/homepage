@@ -86,12 +86,13 @@ RUN chown -R $USER:$USER /app /home/$USER
 COPY configmaps/ /mnt/volumes/configmaps/
 
 # ╭――――――――――――――――――――╮
-# │ VERSION            │
+# │ CONTRACT           │
 # ╰――――――――――――――――――――╯
-# Provides /usr/bin/container-version — returns the homepage app version
-# by reading package.json. Used by CICD and appversion-check.sh.
+# /usr/bin/container-test    — inherited from gautada/debian (symlink to container-health)
+# /usr/bin/container-version — returns this layer's version
 COPY version.sh /usr/bin/container-version
-RUN chmod +x /usr/bin/container-version
+RUN chmod 0755 /usr/bin/container-version \
+ && test -x /usr/bin/container-test
 
 # ╭――――――――――――――――――――╮
 # │ LATEST             │
@@ -121,3 +122,6 @@ COPY homepage.s6 /etc/services.d/homepage/run
 RUN chmod +x /etc/services.d/homepage/run
 
 WORKDIR /app
+
+# hadolint ignore=DL3002
+USER root
