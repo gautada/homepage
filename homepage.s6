@@ -2,5 +2,14 @@
 
 set -e
 
+# Symlink custom images from the persistent volume into the public images
+# directory so that config references like /images/heimdall.png resolve
+# correctly (fixes #23 — was nesting under /images/images/).
+if [ -d /mnt/volumes/container/images ]; then
+  for f in /mnt/volumes/container/images/*; do
+    [ -e "$f" ] && ln -sf "$f" /app/public/images/
+  done
+fi
+
 cd /app
 pnpm start /app --hostname 0.0.0.0 --port 8080
